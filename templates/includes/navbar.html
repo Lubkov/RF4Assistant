@@ -28,7 +28,7 @@
             <li><a class="dropdown-item{% if request.resolver_match.view_name == 'core:shop_prices' %} active{% endif %}"
                    href="{% url 'core:shop_prices' %}"{% if request.resolver_match.view_name == 'core:shop_prices' %} aria-current="page"{% endif %}>{% include 'includes/shop_prices_icon.html' %}<span>Цены в магазинах</span></a></li>
             <li><a class="dropdown-item{% if request.resolver_match.view_name == 'core:cafe' %} active{% endif %}"
-                   href="{% url 'core:cafe' %}"{% if request.resolver_match.view_name == 'core:cafe' %} aria-current="page"{% endif %}>{% include 'includes/cafe_icon.html' %}<span>Кафе</span></a></li>
+                   href="{% url 'core:cafe' %}"{% if request.resolver_match.view_name == 'core:cafe' %} aria-current="page"{% endif %}>{% include 'includes/cafe_icon.html' %}<span>Заказы в Кафе</span></a></li>
           </ul>
         </li>
         <li class="nav-item">

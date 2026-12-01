@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% load versioned_static %}
-{% block title %}Кафе — RF4 Assistant{% endblock %}
+{% block title %}Заказы в Кафе — RF4 Assistant{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% versioned_static 'css/records.css' %}">{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4 d-flex align-items-center gap-2">{% include 'includes/cafe_icon.html' with icon_class='heading-icon' %}Кафе</h1>
+<h1 class="h3 mb-4 d-flex align-items-center gap-2">{% include 'includes/cafe_icon.html' with icon_class='heading-icon' %}Заказы в Кафе</h1>
 
 {% if waterbodies %}
 <form method="get" class="row g-3 mb-4" style="max-width: 41rem;">
