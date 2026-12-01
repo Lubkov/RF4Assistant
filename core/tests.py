@@ -14,7 +14,7 @@ class CafePageTests(TestCase):
     def setUpTestData(cls):
         cls.komarinoe = Waterbody.objects.get(slug="komarinoe")
         cls.losinoe = Waterbody.objects.get(slug="losinoe")
-        CafeOrder.objects.filter(waterbody=cls.komarinoe).delete()
+        CafeOrder.objects.filter(waterbody__in=(cls.komarinoe, cls.losinoe)).delete()
         cls.fish = Fish.objects.create(
             name="Тестовая рыба кафе", trophy_weight=3000, super_trophy_weight=3999,
             image="fish/icons/test-cafe.webp",
