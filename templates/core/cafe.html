@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load versioned_static %}
+{% block title %}Кафе — RF4 Assistant{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% versioned_static 'css/records.css' %}">{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4 d-flex align-items-center gap-2">{% include 'includes/cafe_icon.html' with icon_class='heading-icon' %}Кафе</h1>
+
+{% if waterbodies %}
+<form method="get" class="row g-3 mb-4" style="max-width: 41rem;">
+  <div class="col-12 col-sm-4">
+    <label class="form-label" for="cafe-waterbody">Водоём</label>
+    <select class="form-select" id="cafe-waterbody" name="waterbody">
+      {% for waterbody in waterbodies %}
+        <option value="{{ waterbody.slug }}"{% if waterbody == selected_waterbody %} selected{% endif %}>{{ waterbody.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-sm-6">
+    <label class="form-label" for="cafe-fish">Вид рыбы</label>
+    <select class="form-select" id="cafe-fish" name="fish_id"{% if not fishes %} disabled{% endif %}>
+      <option value="">Все виды</option>
+      {% for fish in fishes %}
+        <option value="{{ fish.pk }}"{% if fish == selected_fish %} selected{% endif %}>{{ fish.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+{% endif %}
+
+<div class="card table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th scope="col">{% include 'includes/fish_icon.html' %} Вид рыбы</th>
+        <th scope="col"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M7 9h10l3 11H4L7 9Z"/></svg> Вес | Количество</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row" class="fw-medium">
+          <div class="d-flex align-items-center gap-2">
+            {% if row.fish.image %}
+              <img src="{{ row.fish.image.url }}" class="records-fish-icon" alt="" loading="lazy" width="36" height="36">
+            {% else %}
+              <span class="records-fish-icon records-icon-placeholder" aria-hidden="true">🐟</span>
+            {% endif %}
+            {{ row.fish.name }}
+          </div>
+        </th>
+        <td>
+          <div class="records-bait-list">
+            {% for entry in row.entries %}
+              <span class="records-bait-item">
+                <span>{% if entry.trophy > 0 %}{% include 'records/_weight.html' with trophy=entry.trophy weight=entry.weight only %}{% else %}{{ entry.weight }}{% endif %}</span>
+                <strong class="records-bait-count">x{{ entry.quantity }}</strong>
+              </span>
+            {% endfor %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="2" class="text-center text-body-secondary py-4">{% if selected_waterbody %}Для этого водоёма пока нет заказов кафе.{% else %}Нет доступных водоёмов.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if waterbodies %}
+<script>
+  const cafeWaterbody = document.getElementById('cafe-waterbody');
+  const cafeFish = document.getElementById('cafe-fish');
+  cafeWaterbody.addEventListener('change', () => {
+    cafeFish.value = '';
+    cafeWaterbody.form.requestSubmit();
+  });
+  cafeFish.addEventListener('change', () => cafeFish.form.requestSubmit());
+</script>
+{% endif %}
+{% endblock %}

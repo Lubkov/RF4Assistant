@@ -26,9 +26,14 @@ def _bait_combination(catch):
     )
 
 
-def format_weight(weight_g):
+def format_weight(weight_g, *, trim_zeros=False):
     """Human-readable weight with no loss of gram precision."""
-    return f"{weight_g / 1000:,.3f}".replace(",", " ") + " кг" if weight_g >= 1000 else f"{weight_g} г"
+    if weight_g < 1000:
+        return f"{weight_g} г"
+    kilograms = f"{weight_g / 1000:,.3f}".replace(",", " ")
+    if trim_zeros:
+        kilograms = kilograms.rstrip("0").rstrip(".")
+    return f"{kilograms} кг"
 
 
 def trophy_tier(catch):
