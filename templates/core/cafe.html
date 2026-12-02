@@ -60,7 +60,17 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="2" class="text-center text-body-secondary py-4">{% if selected_waterbody %}Для этого водоёма пока нет заказов кафе.{% else %}Нет доступных водоёмов.{% endif %}</td></tr>
+      <tr>
+        <td colspan="2" class="text-center text-body-secondary py-4">
+          {% if selected_waterbody.slug == "medvezhye" %}
+            На оз. Медвежье нет кафе.
+          {% elif selected_waterbody %}
+            Для этого водоёма пока нет заказов кафе.
+          {% else %}
+            Нет доступных водоёмов.
+          {% endif %}
+        </td>
+      </tr>
       {% endfor %}
     </tbody>
   </table>

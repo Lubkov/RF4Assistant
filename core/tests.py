@@ -77,6 +77,14 @@ class CafePageTests(TestCase):
         self.assertIsNone(response.context["selected_fish"])
         self.assertEqual([row["fish"] for row in response.context["rows"]], [self.fish])
 
+    def test_empty_message_distinguishes_medvezhye_from_waterbody_without_orders(self):
+        url = reverse("core:cafe")
+        response = self.client.get(url, {"waterbody": "medvezhye"})
+        self.assertContains(response, "На оз. Медвежье нет кафе.")
+        waterbody = Waterbody.objects.create(name="Тестовый водоём", slug="empty-cafe", level=1)
+        response = self.client.get(url, {"waterbody": waterbody.slug})
+        self.assertContains(response, "Для этого водоёма пока нет заказов кафе.")
+
     def test_database_rejects_seventh_order_for_same_fish_and_waterbody(self):
         for position in (1, 7):
             with self.subTest(position=position), self.assertRaises(IntegrityError), transaction.atomic():
