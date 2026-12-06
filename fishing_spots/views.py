@@ -84,8 +84,8 @@ def options(request):
                  ).order_by("fish__name").values("fish_id", "fish__name"))}
         if game_map and game_map.image and game_map.has_game_coordinates:
             entry["map"] = {"url": game_map.image.url,
-                            "x_min": game_map.game_x_min, "x_max": game_map.game_x_max,
-                            "y_min": game_map.game_y_min, "y_max": game_map.game_y_max}
+                            "x_min": game_map.image_x_min, "x_max": game_map.game_x_max,
+                            "y_min": game_map.image_y_min, "y_max": game_map.game_y_max}
         result.append(entry)
     return JsonResponse({"waterbodies": result})
 

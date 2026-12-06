@@ -54,9 +54,9 @@ class FishingSpot(models.Model):
         if not game_map.has_game_coordinates:
             raise ValidationError({"waterbody": "Границы координат карты не настроены."})
         errors = {}
-        if self.x is not None and not (game_map.game_x_min <= self.x <= game_map.game_x_max):
+        if self.x is not None and not (game_map.image_x_min <= self.x <= game_map.game_x_max):
             errors["x"] = "Координата X вне границ карты."
-        if self.y is not None and not (game_map.game_y_min <= self.y <= game_map.game_y_max):
+        if self.y is not None and not (game_map.image_y_min <= self.y <= game_map.game_y_max):
             errors["y"] = "Координата Y вне границ карты."
         if errors:
             raise ValidationError(errors)

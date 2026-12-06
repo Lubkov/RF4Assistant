@@ -1,4 +1,5 @@
 from .upload_paths import waterbody_image_path, waterbody_map_path
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -33,11 +34,27 @@ class WaterbodyMap(models.Model):
         "Игровая карта", upload_to=waterbody_map_path,
     )
     source_url = models.URLField("Источник изображения", blank=True)
-    # Compass coordinates at the edges of the entire map image.
+    # The left and bottom coordinates exclude their respective offsets.
     game_x_min = models.FloatField("Игровая координата X слева", null=True, blank=True)
     game_x_max = models.FloatField("Игровая координата X справа", null=True, blank=True)
     game_y_min = models.FloatField("Игровая координата Y снизу", null=True, blank=True)
     game_y_max = models.FloatField("Игровая координата Y сверху", null=True, blank=True)
+    game_x_offset = models.FloatField(
+        "Отступ координаты X слева", default=0, validators=[MinValueValidator(0)],
+        help_text="В игровых единицах. Вычитается из координаты X слева.",
+    )
+    game_y_offset = models.FloatField(
+        "Отступ координаты Y снизу", default=0, validators=[MinValueValidator(0)],
+        help_text="В игровых единицах. Вычитается из координаты Y снизу.",
+    )
+
+    @property
+    def image_x_min(self):
+        return self.game_x_min - self.game_x_offset
+
+    @property
+    def image_y_min(self):
+        return self.game_y_min - self.game_y_offset
 
     @property
     def has_game_coordinates(self):

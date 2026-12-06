@@ -85,6 +85,26 @@ class WizardTests(TestCase):
         self.assertEqual(FishingSpot.objects.count(), 0)
         self.assertEqual(FishingSpotScreenshot.objects.count(), 0)
 
+    def test_offsets_extend_coordinate_bounds_for_options_and_saving(self):
+        self.game_map.game_x_offset = 10
+        self.game_map.game_y_offset = 20
+        self.game_map.save()
+        response = self.client.get(reverse('fishing_spots:options'))
+        entry = next(item for item in response.json()['waterbodies'] if item['id'] == self.body.pk)
+        self.assertEqual((entry['map']['x_min'], entry['map']['y_min']), (-10, -20))
+
+        payload = self.payload()
+        payload['coordinates'] = '-11:-20'
+        response = self.client.post(reverse('fishing_spots:create'), payload)
+        self.assertEqual(response.status_code, 400)
+
+        payload = self.payload()
+        payload['coordinates'] = '-10:-20'
+        response = self.client.post(reverse('fishing_spots:create'), payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        spot = FishingSpot.objects.get(pk=response.json()['id'])
+        self.assertEqual((spot.x, spot.y), (-10, -20))
+
     def test_mixed_fish_cannot_combine_with_specific_fish(self):
         payload = self.payload()
         payload['is_mixed_fish'] = 'true'

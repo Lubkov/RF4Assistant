@@ -33,13 +33,15 @@
     const disabled = !body();
     ['spot-clip', 'spot-depth', 'spot-speed'].forEach(id => { $(id).disabled = disabled; });
   }
-  // Numeric inputs ignore maxlength: limit X/Y to four digits, excluding the decimal separator.
+  // Numeric inputs ignore maxlength: limit X/Y to four digits, excluding the sign and decimal separator.
   function limitCoordinateDigits(input) {
     const before = input.value;
     let digits = 0, separator = false, result = '';
     for (const char of before) {
       if (char >= '0' && char <= '9') {
         if (digits < 4) { result += char; digits++; }
+      } else if (char === '-' && !result) {
+        result += char;
       } else if (char === '.' && !separator) {
         result += char; separator = true;
       }
@@ -143,8 +145,8 @@
         const x = bounds.x_min + e.latlng.lng / img.naturalWidth * (bounds.x_max - bounds.x_min);
         const y = bounds.y_min + e.latlng.lat / img.naturalHeight * (bounds.y_max - bounds.y_min);
         if (x < bounds.x_min || x > bounds.x_max || y < bounds.y_min || y > bounds.y_max) return;
-        $('spot-coordinate-x').value = String(Math.round(x));
-        $('spot-coordinate-y').value = String(Math.round(y));
+        $('spot-coordinate-x').value = String(Math.max(0, bounds.x_min, Math.min(bounds.x_max, Math.round(x))));
+        $('spot-coordinate-y').value = String(Math.max(0, bounds.y_min, Math.min(bounds.y_max, Math.round(y))));
         state.dirty = true; plotMarker(); refresh();
       });
     }; img.onerror = () => { mapLoading=false; error('Не удалось загрузить изображение карты.'); }; img.src = target.map.url;

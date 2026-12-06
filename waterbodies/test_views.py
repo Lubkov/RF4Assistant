@@ -134,18 +134,19 @@ class WaterbodyPagesTests(TestCase):
                 waterbody = Waterbody.objects.get(pk=1)
                 game_map = WaterbodyMap.objects.create(
                     waterbody=waterbody, game_x_min=38.5, game_x_max=162,
-                    game_y_min=38, game_y_max=162,
+                    game_y_min=38, game_y_max=162, game_x_offset=43, game_y_offset=48,
                 )
                 game_map.image.save("map.png", ContentFile(b"image"), save=True)
                 with translation.override("ru"):
                     response = self.client.get(reverse("waterbodies:detail", args=[waterbody.slug]))
-                self.assertContains(response, 'data-game-x-min="38.5"')
+                self.assertContains(response, 'data-game-x-min="-4.5"')
                 self.assertContains(response, 'data-game-x-max="162.0"')
+                self.assertContains(response, 'data-game-y-min="-10.0"')
                 self.assertNotContains(response, 'data-image-left=')
                 self.assertNotContains(response, 'data-image-right=')
                 self.assertNotContains(response, 'data-image-top=')
                 self.assertNotContains(response, 'data-image-bottom=')
-                self.assertNotContains(response, 'data-game-x-min="38,5"')
+                self.assertNotContains(response, 'data-game-x-min="-4,5"')
 
     def test_partial_calibration_is_not_used(self):
         waterbody = Waterbody.objects.get(pk=1)

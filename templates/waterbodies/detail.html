@@ -37,8 +37,8 @@
       </div>
       <div id="waterbody-map" class="waterbody-map border rounded"
            data-image-url="{{ game_map.image.url }}"
-           {% if game_map.has_game_coordinates %}data-game-x-min="{{ game_map.game_x_min|unlocalize }}" data-game-x-max="{{ game_map.game_x_max|unlocalize }}"
-           data-game-y-min="{{ game_map.game_y_min|unlocalize }}" data-game-y-max="{{ game_map.game_y_max|unlocalize }}"{% endif %}
+           {% if game_map.has_game_coordinates %}data-game-x-min="{{ game_map.image_x_min|unlocalize }}" data-game-x-max="{{ game_map.game_x_max|unlocalize }}"
+           data-game-y-min="{{ game_map.image_y_min|unlocalize }}" data-game-y-max="{{ game_map.game_y_max|unlocalize }}"{% endif %}
            data-image-alt="Карта: {{ waterbody.name }}"
            aria-label="Интерактивная карта водоёма {{ waterbody.name }}"></div>
       <p class="text-body-secondary small mt-2 mb-0" id="map-status" role="status">Колёсико мыши или кнопки +/− — масштаб. {% if game_map.has_game_coordinates %}При наведении показываются игровые координаты X:Y.{% else %}Для отображения игровых координат настройте привязку карты в Django Admin.{% endif %}</p>

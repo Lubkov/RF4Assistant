@@ -63,7 +63,7 @@
           }
           const x = c.gameXMin + imageX * (c.gameXMax - c.gameXMin);
           const y = c.gameYMin + imageY * (c.gameYMax - c.gameYMin);
-          hint.setLatLng(event.latlng).setContent(`${Math.round(x)}:${Math.round(y)}`);
+          hint.setLatLng(event.latlng).setContent(`${Math.max(0, Math.round(x))}:${Math.max(0, Math.round(y))}`);
           if (!map.hasLayer(hint)) hint.addTo(map);
         });
         container.addEventListener("mouseleave", function () { map.removeLayer(hint); });

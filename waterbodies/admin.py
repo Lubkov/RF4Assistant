@@ -35,6 +35,7 @@ class WaterbodyMapForm(forms.ModelForm):
 
 MAP_CALIBRATION_FIELDS = (
     "game_x_min", "game_x_max", "game_y_min", "game_y_max",
+    "game_x_offset", "game_y_offset",
 )
 
 
