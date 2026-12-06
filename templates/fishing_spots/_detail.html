@@ -1,9 +1,9 @@
 {% with categories=spot.categories.all %}
 <div data-spot-categories="{% for cat in categories %}{% if not forloop.first %}, {% endif %}{{ cat.get_category_display }}{% endfor %}">
 {% if spot.screenshots.all %}
-  <div class="spot-preview-main rounded border">
+  <button type="button" class="spot-preview-main spot-detail-zoom-trigger rounded border" data-spot-image-zoom aria-haspopup="dialog" aria-label="Увеличить скриншот">
     {% for screenshot in spot.screenshots.all %}{% if forloop.first %}<img id="spot-detail-image" src="{{ screenshot.image.url }}" alt="Скриншот места ловли">{% endif %}{% endfor %}
-  </div>
+  </button>
   <div class="spot-preview-thumbs" id="spot-detail-thumbs">
     {% for screenshot in spot.screenshots.all %}
       <button type="button" class="{% if forloop.first %}active{% endif %}" data-image-url="{{ screenshot.image.url }}" aria-label="Показать скриншот {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">

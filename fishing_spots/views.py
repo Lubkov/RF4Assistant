@@ -21,6 +21,7 @@ from waterbodies.models import Waterbody
 from .models import FishingSpot, FishingSpotCategory, FishingSpotFish, FishingSpotScreenshot
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_SCREENSHOT_SIZE = (1920, 1080)
 
 
 @require_GET
@@ -121,6 +122,7 @@ def convert_image(upload):
                 raise ValueError("Слишком большое разрешение изображения.")
             img.load()
             frame = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+            frame.thumbnail(MAX_SCREENSHOT_SIZE, Image.Resampling.LANCZOS)
             buffer = BytesIO()
             frame.save(buffer, "WEBP", quality=84, method=4)
             return ContentFile(buffer.getvalue(), name="screenshot.webp")

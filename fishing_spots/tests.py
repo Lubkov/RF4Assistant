@@ -13,9 +13,9 @@ from waterbodies.models import Waterbody, WaterbodyMap
 from .models import FishingSpot, FishingSpotScreenshot, FishingSpotCategory
 
 
-def screenshot(index):
+def screenshot(index, size=(30, 20)):
     buffer = BytesIO()
-    Image.new('RGB', (30, 20), (index * 20, 30, 50)).save(buffer, 'PNG')
+    Image.new('RGB', size, (index * 20, 30, 50)).save(buffer, 'PNG')
     return SimpleUploadedFile(f'{index}.png', buffer.getvalue(), content_type='image/png')
 
 
@@ -60,7 +60,10 @@ class WizardTests(TestCase):
         self.assertIn('csrftoken', response.cookies)
 
     def test_create_spot_converts_images_and_saves_order(self):
-        response = self.client.post(reverse('fishing_spots:create'), self.payload())
+        sizes = [(30, 20), (2560, 800), (1000, 2160), (3840, 2160)]
+        payload = self.payload()
+        payload['screenshots'] = [screenshot(i, size) for i, size in enumerate(sizes)]
+        response = self.client.post(reverse('fishing_spots:create'), payload)
         self.assertEqual(response.status_code, 200, response.content)
         spot = FishingSpot.objects.get(pk=response.json()['id'])
         self.assertIsNotNone(spot.created_at)
@@ -68,9 +71,11 @@ class WizardTests(TestCase):
         self.assertEqual(spot.categories.count(), 2)
         self.assertEqual(list(spot.fish.values_list('pk', flat=True)), [self.fish.pk])
         self.assertEqual(list(spot.screenshots.values_list('position', flat=True)), [1, 2, 3, 4])
-        for image in spot.screenshots.all():
+        expected_sizes = [(30, 20), (1920, 600), (500, 1080), (1920, 1080)]
+        for image, size in zip(spot.screenshots.all(), expected_sizes, strict=True):
             with Image.open(image.image.path) as saved:
                 self.assertEqual(saved.format, 'WEBP')
+                self.assertEqual(saved.size, size)
 
     def test_invalid_coordinates_rejected_without_partial_writes(self):
         payload = self.payload()

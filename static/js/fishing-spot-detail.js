@@ -3,6 +3,10 @@
   if (!modal) return;
   const title = document.getElementById('spot-detail-title');
   const body = document.getElementById('spot-detail-body');
+  const zoom = document.getElementById('spot-image-zoom');
+  const zoomImage = zoom.querySelector('img');
+  const zoomFrame = zoom.querySelector('.spot-image-zoom-frame');
+  const zoomNavigation = [...zoom.querySelectorAll('[data-spot-zoom-step]')];
   let request = null;
   function renderTitle(place, categoryNames = []) {
     const parts = document.createDocumentFragment();
@@ -147,16 +151,53 @@
       if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); showSpot(card);}
     });
   });
-  body.addEventListener('click', e => {
-    const thumb = e.target.closest('#spot-detail-thumbs button');
-    if (!thumb) return;
-    const image = document.getElementById('spot-detail-image');
-    if (image) image.src = thumb.dataset.imageUrl;
-    body.querySelectorAll('#spot-detail-thumbs button').forEach(button => {
+  function selectScreenshot(thumb, thumbnails) {
+    body.querySelector('#spot-detail-image').src = thumb.dataset.imageUrl;
+    thumbnails.forEach(button => {
       const selected = button === thumb;
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+  }
+  function stepScreenshot(step) {
+    const thumbnails = [...body.querySelectorAll('#spot-detail-thumbs button')];
+    if (thumbnails.length < 2) return;
+    const current = thumbnails.findIndex(thumb => thumb.classList.contains('active'));
+    const next = thumbnails[(current + step + thumbnails.length) % thumbnails.length];
+    selectScreenshot(next, thumbnails);
+    zoomImage.src = next.dataset.imageUrl;
+  }
+  function fitZoomImage(image) {
+    if (image.naturalWidth && image.naturalHeight) {
+      zoomFrame.style.setProperty('--image-ratio', image.naturalWidth / image.naturalHeight);
+    }
+  }
+  body.addEventListener('click', e => {
+    const zoomTrigger = e.target.closest('[data-spot-image-zoom]');
+    if (zoomTrigger) {
+      const preview = zoomTrigger.querySelector('img');
+      fitZoomImage(preview);
+      zoomImage.src = preview.src;
+      const hasMultipleScreenshots = body.querySelectorAll('#spot-detail-thumbs button').length > 1;
+      zoomNavigation.forEach(button => { button.hidden = !hasMultipleScreenshots; });
+      zoom.showModal();
+      return;
+    }
+    const thumb = e.target.closest('#spot-detail-thumbs button');
+    if (!thumb) return;
+    selectScreenshot(thumb, body.querySelectorAll('#spot-detail-thumbs button'));
+  });
+  zoomImage.addEventListener('load', () => fitZoomImage(zoomImage));
+  zoom.querySelector('[data-spot-zoom-close]').addEventListener('click', () => zoom.close());
+  zoomNavigation.forEach(button => {
+    button.addEventListener('click', () => stepScreenshot(Number(button.dataset.spotZoomStep)));
+  });
+  zoom.addEventListener('keydown', event => {
+    if (event.key === 'Escape') event.stopPropagation();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepScreenshot(event.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
   modal.addEventListener('hidden.bs.modal', () => {if (request) request.abort();});
 })();
