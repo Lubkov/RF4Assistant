@@ -89,16 +89,11 @@ body { background-color: var(--bs-body-bg); }
 .game-map-toolbar .map-reset-symbol { display: inline-block; font-size: .84em; line-height: 1; }
 
 :root {
-  --quest-accent: #06635b;
   --quest-archive: #865002;
 }
 [data-bs-theme="dark"] {
-  --quest-accent: #78e1d2;
   --quest-archive: #ffc571;
 }
-.quest-list-icon { color: var(--quest-accent); }
-.quest-archive-icon { color: var(--quest-archive); }
-.dropdown-item:is(.active, :active) :is(.quest-list-icon, .quest-archive-icon) { color: inherit; }
 .quest-set-list .list-group-item {
   border-inline-start: .25rem solid var(--quest-archive);
 }
