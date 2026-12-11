@@ -9,6 +9,7 @@ urlpatterns = [
     path("fish/", include("fish.urls")),
     path("records/", include("records.urls")),
     path("maps/", include("waterbodies.urls")),
+    path("quests/", include("quests.urls")),
     path("", include("core.urls")),
 ]
 

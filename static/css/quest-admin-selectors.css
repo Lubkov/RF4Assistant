@@ -1,0 +1,16 @@
+.quest-rod-select,
+.field-waterbodies .related-widget-wrapper {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.field-waterbodies .related-widget-wrapper > .selector {
+  flex: 1 1 100%;
+}
+
+:is(.field-waterbodies, .quest-rod-select) .selector :is(.selector-available, .selector-chosen) {
+  min-width: 0;
+}
+.quest-admin-filter-select {
+  max-width: 100%;
+}

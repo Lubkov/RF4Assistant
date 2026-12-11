@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{% if archived %}Архив заданий{% else %}Задания{% endif %} — RF4 Assistant{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 d-flex align-items-center gap-2">
+  {% if archived %}
+    {% include 'includes/quests_icon.html' with kind='archive' icon_class='flex-shrink-0' size=32 %}
+    <span>Архив заданий</span>
+  {% else %}
+    {% include 'includes/quests_icon.html' with kind='quests' icon_class='flex-shrink-0' size=32 %}
+    <span>Задания</span>
+  {% endif %}
+</h1>
+{% if archived %}
+  <p><a href="{% url 'quests:index' %}">К заданиям</a></p>
+{% else %}
+  <p><a href="{% url 'quests:archive' %}">Архив</a></p>
+{% endif %}
+{% if quest_sets %}
+  <div class="list-group quest-set-list">
+    {% for quest_set in quest_sets %}
+      <a class="list-group-item list-group-item-action"
+         href="{% if archived %}{% url 'quests:archive_detail' quest_set.slug %}{% else %}{% url 'quests:detail' quest_set.slug %}{% endif %}">
+        {{ quest_set.title }}
+      </a>
+    {% endfor %}
+  </div>
+{% elif archived %}
+  <p class="text-body-secondary">В архиве пока нет наборов заданий.</p>
+{% else %}
+  <p class="text-body-secondary">Сейчас нет актуальных наборов заданий.</p>
+{% endif %}
+{% endblock %}

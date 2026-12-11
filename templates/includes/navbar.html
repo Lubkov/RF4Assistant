@@ -49,6 +49,19 @@
             </a></li>
           </ul>
         </li>
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle btn btn-link{% if request.resolver_match.app_name == 'quests' %} active{% endif %}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {% include 'includes/quests_icon.html' with kind='quests' %}<span>Задания</span>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item{% if request.resolver_match.url_name == 'index' and request.resolver_match.app_name == 'quests' %} active{% endif %}" href="{% url 'quests:index' %}">
+              {% include 'includes/quests_icon.html' with kind='quests' %}<span>Задания</span>
+            </a></li>
+            <li><a class="dropdown-item{% if request.resolver_match.app_name == 'quests' and request.resolver_match.url_name != 'index' %} active{% endif %}" href="{% url 'quests:archive' %}">
+              {% include 'includes/quests_icon.html' with kind='archive' %}<span>Архив</span>
+            </a></li>
+          </ul>
+        </li>
       </ul>
       <button type="button" id="theme-toggle" class="btn btn-outline-secondary btn-sm theme-toggle" aria-label="Переключить цветовую тему" title="Переключить цветовую тему">
         <span class="theme-icon" aria-hidden="true">☀</span>

@@ -1,0 +1,12 @@
+{% load versioned_static %}
+{% if icon.image %}
+  <img src="{{ icon.image.url }}" width="24" height="24" class="object-fit-contain flex-shrink-0" loading="lazy" alt="">
+{% elif icon.static_path %}
+  <img src="{% versioned_static icon.static_path %}" class="quest-condition-icon" loading="lazy" alt="">
+{% elif icon.kind == "fish" %}
+  {% include 'includes/fish_icon.html' with icon_class='quest-condition-icon' only %}
+{% elif icon.kind == "mass" or icon.kind == "line" or icon.kind == "reel" %}
+  {% include 'quests/_condition_icon.html' with kind=icon.kind only %}
+{% elif icon.kind == "float" or icon.kind == "lure" or icon.kind == "feeder" or icon.kind == "rod" or icon.kind == "boat" %}
+  {% include 'quests/_tackle_icon.html' with kind=icon.kind only %}
+{% endif %}

@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "fish.apps.FishConfig",
     "records.apps.RecordsConfig",
     "fishing_spots.apps.FishingSpotsConfig",
+    "quests",
 ]
 
 MIDDLEWARE = [

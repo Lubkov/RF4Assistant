@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% load versioned_static %}
+
+{% block title %}{{ quest_set.title }} — RF4 Assistant{% endblock %}
+
+{% block content %}
+<p>
+  {% if quest_set.archived %}
+    <a href="{% url 'quests:archive' %}">Архив заданий</a>
+  {% else %}
+    <a href="{% url 'quests:index' %}">Задания</a>
+  {% endif %}
+</p>
+<h1 class="mb-4">{{ quest_set.title }}</h1>
+<form id="quest-filters" method="get" class="row g-3 align-items-end mb-4">
+  {% if active_group %}<input type="hidden" name="group" value="{{ active_group.slug }}">{% endif %}
+  <div class="col-12 col-md-5">
+    <label for="quest-search" class="form-label">Текст задания</label>
+    <input id="quest-search" name="q" type="search" class="form-control" value="{{ search }}">
+  </div>
+  <div class="col-12 col-md-4">
+    <label for="quest-waterbody" class="form-label">Водоём</label>
+    <select id="quest-waterbody" name="waterbody" class="form-select">
+      <option value="">Все водоёмы</option>
+      {% for waterbody in waterbodies %}
+        <option value="{{ waterbody.slug }}"{% if waterbody.slug == waterbody_slug %} selected{% endif %}>{{ waterbody.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+<p id="quest-filter-status" class="text-body-secondary" role="status" hidden></p>
+
+<div id="quest-results">
+<nav id="quest-tabs" class="nav nav-tabs mb-4" aria-label="Подгруппы заданий">
+  {% for tab in tabs %}
+    <a class="nav-link{% if tab.active %} active{% endif %}" href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}>
+      {% if tab.icon %}<img src="{% static tab.icon %}" width="20" height="20" alt="">{% endif %}
+      {{ tab.title }}
+    </a>
+  {% endfor %}
+</nav>
+
+{% for section in sections %}
+  <details class="card collapsible-group mb-3" data-quest-group="{{ section.group.slug }}" open>
+    <summary class="card-header collapsible-group-heading">
+      <span class="d-inline-flex align-items-center gap-2 fw-semibold">
+        {% if section.group.icon %}<img src="{% static section.group.icon %}" width="24" height="24" alt="">{% endif %}
+        {{ section.group.title }}
+      </span>
+      <span class="collapsible-group-chevron" aria-hidden="true">⌄</span>
+    </summary>
+  <div class="table-responsive p-2">
+    <table class="table quest-table align-middle mb-0">
+      <caption class="visually-hidden">{{ section.group.title }}</caption>
+      <thead class="visually-hidden">
+        <tr>
+          <th scope="col">№</th>
+          <th scope="col">Водоём и задание</th>
+        </tr>
+      </thead>
+      {% for stage in section.stages %}
+        <tbody>
+          <tr class="quest-stage"><th scope="rowgroup" colspan="2">Этап {{ stage.number }}</th></tr>
+          {% for row in stage.rows %}
+            <tr class="quest-row">
+              <th scope="row">{{ row.quest.number }}</th>
+              <td>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  {% for location in row.locations %}
+                    <span class="quest-waterbody-chip">
+                      {% include 'includes/map_icon.html' with icon_class='quest-waterbody-icon' %}
+                      {{ location.name }}
+                    </span>
+                  {% empty %}
+                    <span class="quest-waterbody-chip">
+                      {% include 'includes/map_icon.html' with icon_class='quest-waterbody-icon' %}
+                      Без ограничений
+                    </span>
+                  {% endfor %}
+                </div>
+                {% if row.tag_groups %}
+                  <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                  {% for tag_group in row.tag_groups %}
+                    {% for entry in tag_group %}
+                      {% if not forloop.first and entry.tag.separator %}
+                        <span class="small text-body-secondary">{{ entry.tag.separator }}</span>
+                      {% endif %}
+                      <span class="records-bait-item quest-condition-chip">
+                        {% if entry.tag.icon_position == "label" %}
+                          {% include 'quests/_tag_icon.html' with icon=entry.icon only %}
+                        {% endif %}
+                        <span>{{ entry.tag.label }}</span>
+                        {% if entry.tag.value %}
+                          {% if entry.tag.label == "Масса" %}<span aria-hidden="true">|</span>{% endif %}
+                          <strong class="quest-condition-value d-inline-flex align-items-center gap-1{% if entry.tag.label == 'Масса' %} border-0 ps-0{% endif %}">
+                            {% if entry.tag.icon_position == "value" %}
+                              {% include 'quests/_tag_icon.html' with icon=entry.icon only %}
+                            {% endif %}
+                            {{ entry.tag.value }}
+                          </strong>
+                        {% endif %}
+                        {% if entry.tag.mass %}
+                          <strong class="quest-condition-value d-inline-flex align-items-center gap-1">
+                            {% include 'quests/_condition_icon.html' with kind='mass' only %}
+                            {{ entry.tag.mass }}
+                          </strong>
+                        {% endif %}
+                      </span>
+                    {% endfor %}
+                  {% endfor %}
+                  </div>
+                {% endif %}
+                <div>{{ row.quest.description }}</div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% endfor %}
+    </table>
+  </div>
+  </details>
+{% empty %}
+  <p class="text-body-secondary">Задания не найдены.</p>
+{% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% versioned_static 'js/quest-filters.js' %}" defer></script>
+{% endblock %}
