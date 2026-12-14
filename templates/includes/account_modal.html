@@ -1,0 +1,72 @@
+<div class="modal fade" id="account-modal" tabindex="-1" aria-labelledby="account-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered account-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5 d-flex align-items-center gap-2" id="account-title">
+          {% include 'includes/brand_icon.html' %}
+          <span data-account-title>Вход</span>
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body px-4">
+        <div>
+          <div id="account-login" data-account-panel="login" data-title="Вход">
+            <form method="post" action="{% url 'core:sign_in' %}" data-account-form>
+              {% csrf_token %}
+              <label for="login-identifier" class="form-label">E-mail или имя пользователя</label>
+              <input id="login-identifier" type="text" class="form-control mb-3" name="identifier" autocomplete="username" maxlength="254" required>
+              <label for="login-password" class="form-label">Пароль</label>
+              <input id="login-password" class="form-control mb-3" type="password" name="password" autocomplete="current-password" required>
+              <p class="small text-danger" data-account-errors role="alert" hidden></p>
+              <button type="submit" class="btn btn-primary d-block ms-auto">Войти</button>
+            </form>
+            <div class="d-flex flex-wrap gap-3 mt-3">
+              <button type="button" class="btn btn-link p-0" data-account-switch="register">Зарегистрироваться</button>
+              <button type="button" class="btn btn-link p-0" data-account-switch="reset">Забыли пароль?</button>
+            </div>
+          </div>
+          <div id="account-register" data-account-panel="register" data-title="Регистрация" hidden>
+            <form method="post" action="{% url 'core:sign_up' %}" data-account-form data-account-signup>
+              {% csrf_token %}
+              <label for="register-username" class="form-label">Имя пользователя</label>
+              <input id="register-username" class="form-control mb-3" name="username" autocomplete="nickname" maxlength="150" required>
+              <label for="register-email" class="form-label">E-mail</label>
+              <input id="register-email" type="email" class="form-control mb-3" name="email" autocomplete="email" maxlength="254" required>
+              <p class="small text-danger" data-account-errors role="alert" hidden></p>
+              <button type="submit" class="btn btn-primary w-100">Создать аккаунт</button>
+            </form>
+            <p class="mt-3 mb-0">Уже есть аккаунт? <button type="button" class="btn btn-link p-0 align-baseline" data-account-switch="login">Войти</button></p>
+          </div>
+          <div id="account-register-sent" data-account-panel="register-sent" data-title="Регистрация" hidden>
+            <div class="d-flex align-items-start gap-2 mb-3">
+              <svg class="brand-icon mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+              <p class="mb-0" data-registration-feedback tabindex="-1"><strong>Проверьте почту</strong><br>Письмо со ссылкой для завершения регистрации было отправлено на адрес <strong class="text-break" data-registration-email></strong>.</p>
+            </div>
+            <form method="post" action="{% url 'core:sign_up' %}" data-account-form data-account-resend>
+              {% csrf_token %}
+              <input type="hidden" name="resend" value="1">
+              <input type="hidden" name="username">
+              <input type="hidden" name="email">
+              <span>Не пришло письмо?</span>
+              <button type="submit" class="btn btn-link p-0 align-baseline">Отправить ещё раз</button>
+              <p class="small text-success mb-0" data-account-message role="status" hidden></p>
+              <p class="small text-danger mb-0" data-account-errors role="alert" hidden></p>
+            </form>
+            <p class="mt-3 mb-0">Уже есть аккаунт? <button type="button" class="btn btn-link p-0 align-baseline" data-account-switch="login">Войти</button></p>
+          </div>
+          <div id="account-reset" data-account-panel="reset" data-title="Сброс пароля" hidden>
+            <form method="post" action="{% url 'core:request_password_reset' %}" data-account-form>
+              {% csrf_token %}
+              <label for="reset-email" class="form-label">E-mail</label>
+              <input id="reset-email" type="email" class="form-control mb-3" name="email" autocomplete="email" maxlength="254" required>
+              <p class="small text-danger" data-account-errors role="alert" hidden></p>
+              <p class="small text-success" data-account-message role="status" hidden></p>
+              <button type="submit" class="btn btn-primary d-block ms-auto">Отправить ссылку</button>
+            </form>
+            <button type="button" class="btn btn-link p-0 mt-3" data-account-switch="login">Войти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
